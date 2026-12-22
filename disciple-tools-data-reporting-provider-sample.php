@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: Disciple Tools - Data Reporting Custom Provider
+ * Plugin Name: Disciple.Tools - Data Reporting Custom Provider
  * Plugin URI: https://github.com/cairocoder01/disciple-tools-data-reporting-provider-sample
- * Description: Disciple Tools - Data Reporting Custom Provider facilitates the addtion of custom providers to the Disciple Tools Data Reporting plugin
+ * Description: Disciple.Tools - Data Reporting Custom Provider facilitates the addition of custom providers to the Disciple.Tools Data Reporting plugin
  * Text Domain: disciple-tools-data-reporting-provider-sample
  * Domain Path: /languages
  * Version:  0.1.0
@@ -32,7 +32,7 @@
  * The starter plugin is equipped with:
  * 1. Wordpress style requirements
  * 2. Travis Continuous Integration
- * 3. Disciple Tools Theme presence check
+ * 3. Disciple.Tools Theme presence check
  * 4. Remote upgrade system for ongoing updates outside the Wordpress Directory
  * 5. Multilingual ready
  * 6. PHP Code Sniffer support (composer) @use /vendor/bin/phpcs and /vendor/bin/phpcbf
@@ -241,7 +241,7 @@ class DT_Data_Reporting_Provider_Sample_Plugin {
     public static function activation() {
 
         // Confirm 'Administrator' has 'manage_dt' privilege. This is key in 'remote' configuration when
-        // Disciple Tools theme is not installed, otherwise this will already have been installed by the Disciple Tools Theme
+        // Disciple.Tools theme is not installed, otherwise this will already have been installed by the Disciple.Tools Theme
         $role = get_role( 'administrator' );
         if ( !empty( $role ) ) {
             $role->add_cap( 'manage_dt' ); // gives access to dt plugin options
@@ -329,9 +329,9 @@ function dt_data_reporting_provider_sample_plugin_hook_admin_notice() {
     global $dt_data_reporting_provider_sample_required_dt_theme_version;
     $wp_theme = wp_get_theme();
     $current_version = $wp_theme->version;
-    $message = __( "'Disciple Tools - Data Reporting Provider Sample' plugin requires 'Disciple Tools' theme to work. Please activate 'Disciple Tools' theme or make sure it is latest version.", 'disciple-tools-data-reporting-provider-sample' );
+    $message = __( "'Disciple.Tools - Data Reporting Provider Sample' plugin requires 'Disciple.Tools' theme to work. Please activate 'Disciple.Tools' theme or make sure it is latest version.", 'disciple-tools-data-reporting-provider-sample' );
     if ( $wp_theme->get_template() === "disciple-tools-theme" ){
-        $message .= sprintf( esc_html__( 'Current Disciple Tools version: %1$s, required version: %2$s', 'disciple-tools-data-reporting-provider-sample' ), esc_html( $current_version ), esc_html( $dt_data_reporting_provider_sample_required_dt_theme_version ) );
+        $message .= sprintf( esc_html__( 'Current Disciple.Tools version: %1$s, required version: %2$s', 'disciple-tools-data-reporting-provider-sample' ), esc_html( $current_version ), esc_html( $dt_data_reporting_provider_sample_required_dt_theme_version ) );
     }
     // Check if it's been dismissed...
     if ( ! get_option( 'dismissed-dt-data-reporting-provider-sample', false ) ) { ?>
