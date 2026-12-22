@@ -7,22 +7,11 @@ on: push
 #    tags:
 #    - 'v*' # Push events to matching v*, i.e. v1.0, v20.15.10
 
-jobs:
-  phpcs:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v2
-      - name: Install dependencies
-        run: composer install --prefer-dist --no-progress
-      - name: PHPCS check
-        uses: chekalsky/phpcs-action@v1
-        with:
-          phpcs_bin_path: './vendor/bin/phpcs'
+# PHPCS now runs in ci.yml.
 
 #=== Uncomment the below to build the plugin zip file and upload to a draft release ===
 #  build:
 #    runs-on: ubuntu-latest
-#    needs: phpcs
 #
 #    steps:
 #    - uses: actions/checkout@v2
