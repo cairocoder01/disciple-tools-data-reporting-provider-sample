@@ -1,12 +1,15 @@
 <?php
 /**
- * Plugin Name: Disciple Tools - Data Reporting Custom Provider
+ * Plugin Name: Disciple.Tools - Data Reporting Custom Provider
  * Plugin URI: https://github.com/cairocoder01/disciple-tools-data-reporting-provider-sample
- * Description: Disciple Tools - Data Reporting Custom Provider facilitates the addtion of custom providers to the Disciple Tools Data Reporting plugin
+ * Description: Disciple.Tools - Data Reporting Custom Provider facilitates the addition of custom providers to the Disciple.Tools Data Reporting plugin
+ * Text Domain: disciple-tools-data-reporting-provider-sample
+ * Domain Path: /languages
  * Version:  0.1.0
  * Author URI: https://github.com/cairocoder01
  * GitHub Plugin URI: https://github.com/cairocoder01/disciple-tools-data-reporting-provider-sample
  * Requires at least: 4.7.0
+ * Requires PHP: 8.2
  * (Requires 4.7+ because of the integration of the REST API at 4.7 and the security requirements of this milestone version.)
  * Tested up to: 5.5
  *
@@ -29,7 +32,7 @@
  * The starter plugin is equipped with:
  * 1. Wordpress style requirements
  * 2. Travis Continuous Integration
- * 3. Disciple Tools Theme presence check
+ * 3. Disciple.Tools Theme presence check
  * 4. Remote upgrade system for ongoing updates outside the Wordpress Directory
  * 5. Multilingual ready
  * 6. PHP Code Sniffer support (composer) @use /vendor/bin/phpcs and /vendor/bin/phpcbf
@@ -39,7 +42,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
     exit; // Exit if accessed directly
 }
-$dt_data_reporting_provider_sample_required_dt_theme_version = '0.28.0';
+$dt_data_reporting_provider_sample_required_dt_theme_version = '1.19';
 
 /**
  * Gets the instance of the `DT_Data_Reporting_Provider_Sample_Plugin` class.
@@ -56,8 +59,8 @@ function dt_data_reporting_provider_sample_plugin() {
     /*
      * Check if the Disciple.Tools theme is loaded and is the latest required version
      */
-    $is_theme_dt = strpos( $wp_theme->get_template(), "disciple-tools-theme" ) !== false || $wp_theme->name === "Disciple Tools";
-    if ( $is_theme_dt && version_compare( $version, $dt_data_reporting_provider_sample_required_dt_theme_version, "<" ) ) {
+    $is_theme_dt = class_exists( 'Disciple_Tools' );
+    if ( $is_theme_dt && version_compare( $version, $dt_data_reporting_provider_sample_required_dt_theme_version, '<' ) ) {
         add_action( 'admin_notices', 'dt_data_reporting_provider_sample_plugin_hook_admin_notice' );
         add_action( 'wp_ajax_dismissed_notice_handler', 'dt_hook_ajax_notice_handler' );
         return false;
@@ -71,15 +74,21 @@ function dt_data_reporting_provider_sample_plugin() {
     if ( !defined( 'DT_FUNCTIONS_READY' ) ){
         require_once get_template_directory() . '/dt-core/global-functions.php';
     }
-    /*
-     * Don't load the plugin on every rest request. Only those with the 'sample' namespace
-     */
-    $is_rest = dt_is_rest();
-    if ( ! $is_rest ){
-        return DT_Data_Reporting_Provider_Sample_Plugin::get_instance();
-    }
+
+    return DT_Data_Reporting_Provider_Sample_Plugin::instance();
 }
-add_action( 'after_setup_theme', 'dt_data_reporting_provider_sample_plugin' );
+add_action( 'after_setup_theme', 'dt_data_reporting_provider_sample_plugin', 20 );
+
+//register the D.T Plugin
+add_filter( 'dt_plugins', function ( $plugins ){
+    $plugin_data = get_file_data( __FILE__, [ 'Version' => 'Version', 'Plugin Name' => 'Plugin Name' ], false );
+    $plugins['disciple-tools-data-reporting-provider-sample'] = [
+        'plugin_url' => trailingslashit( plugin_dir_url( __FILE__ ) ),
+        'version' => $plugin_data['Version'] ?? null,
+        'name' => $plugin_data['Plugin Name'] ?? null,
+    ];
+    return $plugins;
+});
 
 /**
  * Singleton class for setting up the plugin.
@@ -89,84 +98,29 @@ add_action( 'after_setup_theme', 'dt_data_reporting_provider_sample_plugin' );
  */
 class DT_Data_Reporting_Provider_Sample_Plugin {
 
-    /**
-     * Declares public variables
-     *
-     * @since  0.1
-     * @access public
-     * @return object
-     */
-    public $token;
-    public $version;
+    public $token = 'dt_data_reporting_provider_sample_plugin';
+    public $version = '0.1';
     public $dir_path = '';
     public $dir_uri = '';
     public $img_uri = '';
     public $includes_path;
 
-    /**
-     * Returns the instance.
-     *
-     * @since  0.1
-     * @access public
-     * @return object
-     */
-    public static function get_instance() {
-
-        static $instance = null;
-
-        if ( is_null( $instance ) ) {
-            $instance = new dt_data_reporting_provider_sample_plugin();
-            $instance->setup();
-            $instance->includes();
-            $instance->setup_actions();
+    private static $_instance = null;
+    public static function instance() {
+        if ( is_null( self::$_instance ) ) {
+            self::$_instance = new self();
         }
-        return $instance;
+        return self::$_instance;
     }
 
-    /**
-     * Constructor method.
-     *
-     * @since  0.1
-     * @access private
-     * @return void
-     */
     private function __construct() {
-    }
-
-    /**
-     * Loads files needed by the plugin.
-     *
-     * @since  0.1
-     * @access public
-     * @return void
-     */
-    private function includes() {
-
-    }
-
-    /**
-     * Sets up globals.
-     *
-     * @since  0.1
-     * @access public
-     * @return void
-     */
-    private function setup() {
-
         // Main plugin directory path and URI.
-        $this->dir_path     = trailingslashit( plugin_dir_path( __FILE__ ) );
-        $this->dir_uri      = trailingslashit( plugin_dir_url( __FILE__ ) );
+        $this->dir_path      = trailingslashit( plugin_dir_path( __FILE__ ) );
+        $this->dir_uri       = trailingslashit( plugin_dir_url( __FILE__ ) );
+        $this->includes_path = trailingslashit( $this->dir_path . 'includes' );
+        $this->img_uri       = trailingslashit( $this->dir_uri . 'img' );
 
-        // Plugin directory paths.
-        $this->includes_path      = trailingslashit( $this->dir_path . 'includes' );
-
-        // Plugin directory URIs.
-        $this->img_uri      = trailingslashit( $this->dir_uri . 'img' );
-
-        // Admin and settings variables
-        $this->token             = 'dt_data_reporting_provider_sample_plugin';
-        $this->version             = '0.1';
-
+        $this->setup_actions();
     }
 
     /**
@@ -177,35 +131,6 @@ class DT_Data_Reporting_Provider_Sample_Plugin {
      * @return void
      */
     private function setup_actions() {
-
-        if ( is_admin() ){
-            // Check for plugin updates
-            if ( ! class_exists( 'Puc_v4_Factory' ) ) {
-                require( get_template_directory() . '/dt-core/libraries/plugin-update-checker/plugin-update-checker.php' );
-            }
-            /**
-             * Below is the publicly hosted .json file that carries the version information. This file can be hosted
-             * anywhere as long as it is publicly accessible. You can download the version file listed below and use it as
-             * a template.
-             * Also, see the instructions for version updating to understand the steps involved.
-             * @see https://github.com/DiscipleTools/disciple-tools-version-control/wiki/How-to-Update-the-Starter-Plugin
-             * @todo enable this section with your own hosted file
-             * @todo An example of this file can be found in /includes/admin/disciple-tools-data-reporting-provider-sample-version-control.json
-             * @todo It is recommended to host this version control file outside the project itself. Github is a good option for delivering static json.
-             */
-
-            /***** @todo remove from here
-
-            $hosted_json = "https://raw.githubusercontent.com/DiscipleTools/disciple-tools-version-control/master/disciple-tools-data-reporting-provider-sample-version-control.json"; // @todo change this url
-            Puc_v4_Factory::buildUpdateChecker(
-                $hosted_json,
-                __FILE__,
-                'disciple-tools-data-reporting-provider-sample'
-            );
-
-            ********* @todo to here */
-
-        }
 
         // Internationalize the text strings used.
         add_action( 'init', array( $this, 'i18n' ), 2 );
@@ -225,7 +150,7 @@ class DT_Data_Reporting_Provider_Sample_Plugin {
      * @param $providers
      * @return mixed
      */
-    public function data_reporting_providers( $providers) {
+    public function data_reporting_providers( $providers ) {
         $providers ['sample-provider'] = [
             'name' => 'My Sample Provider',
             'fields' => [
@@ -316,12 +241,11 @@ class DT_Data_Reporting_Provider_Sample_Plugin {
     public static function activation() {
 
         // Confirm 'Administrator' has 'manage_dt' privilege. This is key in 'remote' configuration when
-        // Disciple Tools theme is not installed, otherwise this will already have been installed by the Disciple Tools Theme
+        // Disciple.Tools theme is not installed, otherwise this will already have been installed by the Disciple.Tools Theme
         $role = get_role( 'administrator' );
         if ( !empty( $role ) ) {
             $role->add_cap( 'manage_dt' ); // gives access to dt plugin options
         }
-
     }
 
     /**
@@ -343,7 +267,7 @@ class DT_Data_Reporting_Provider_Sample_Plugin {
      * @return void
      */
     public function i18n() {
-        load_plugin_textdomain( 'dt_data_reporting_provider_sample_plugin', false, trailingslashit( dirname( plugin_basename( __FILE__ ) ) ). 'languages' );
+        load_plugin_textdomain( 'disciple-tools-data-reporting-provider-sample', false, trailingslashit( dirname( plugin_basename( __FILE__ ) ) ). 'languages' );
     }
 
     /**
@@ -389,7 +313,7 @@ class DT_Data_Reporting_Provider_Sample_Plugin {
      * @access public
      */
     public function __call( $method = '', $args = array() ) {
-        _doing_it_wrong( "dt_data_reporting_provider_sample_plugin::" . esc_html( $method ), 'Method does not exist.', '0.1' );
+        _doing_it_wrong( 'dt_data_reporting_provider_sample_plugin::' . esc_html( $method ), 'Method does not exist.', '0.1' );
         unset( $method, $args );
         return null;
     }
@@ -404,9 +328,9 @@ function dt_data_reporting_provider_sample_plugin_hook_admin_notice() {
     global $dt_data_reporting_provider_sample_required_dt_theme_version;
     $wp_theme = wp_get_theme();
     $current_version = $wp_theme->version;
-    $message = __( "'Disciple Tools - Data Reporting Provider Sample' plugin requires 'Disciple Tools' theme to work. Please activate 'Disciple Tools' theme or make sure it is latest version.", "dt_data_reporting_provider_sample_plugin" );
-    if ( $wp_theme->get_template() === "disciple-tools-theme" ){
-        $message .= sprintf( esc_html__( 'Current Disciple Tools version: %1$s, required version: %2$s', 'dt_data_reporting_provider_sample_plugin' ), esc_html( $current_version ), esc_html( $dt_data_reporting_provider_sample_required_dt_theme_version ) );
+    $message = __( "'Disciple.Tools - Data Reporting Provider Sample' plugin requires 'Disciple.Tools' theme to work. Please activate 'Disciple.Tools' theme or make sure it is latest version.", 'disciple-tools-data-reporting-provider-sample' );
+    if ( $wp_theme->get_template() === 'disciple-tools-theme' ){
+        $message .= sprintf( esc_html__( 'Current Disciple.Tools version: %1$s, required version: %2$s', 'disciple-tools-data-reporting-provider-sample' ), esc_html( $current_version ), esc_html( $dt_data_reporting_provider_sample_required_dt_theme_version ) );
     }
     // Check if it's been dismissed...
     if ( ! get_option( 'dismissed-dt-data-reporting-provider-sample', false ) ) { ?>
@@ -434,11 +358,11 @@ function dt_data_reporting_provider_sample_plugin_hook_admin_notice() {
 /**
  * AJAX handler to store the state of dismissible notices.
  */
-if ( !function_exists( "dt_hook_ajax_notice_handler" )){
+if ( !function_exists( 'dt_hook_ajax_notice_handler' ) ){
     function dt_hook_ajax_notice_handler(){
         check_ajax_referer( 'wp_rest_dismiss', 'security' );
-        if ( isset( $_POST["type"] ) ){
-            $type = sanitize_text_field( wp_unslash( $_POST["type"] ) );
+        if ( isset( $_POST['type'] ) ){
+            $type = sanitize_text_field( wp_unslash( $_POST['type'] ) );
             update_option( 'dismissed-' . $type, true );
         }
     }
