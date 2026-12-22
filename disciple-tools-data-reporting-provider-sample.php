@@ -150,7 +150,7 @@ class DT_Data_Reporting_Provider_Sample_Plugin {
      * @param $providers
      * @return mixed
      */
-    public function data_reporting_providers( $providers) {
+    public function data_reporting_providers( $providers ) {
         $providers ['sample-provider'] = [
             'name' => 'My Sample Provider',
             'fields' => [
@@ -246,7 +246,6 @@ class DT_Data_Reporting_Provider_Sample_Plugin {
         if ( !empty( $role ) ) {
             $role->add_cap( 'manage_dt' ); // gives access to dt plugin options
         }
-
     }
 
     /**
@@ -314,7 +313,7 @@ class DT_Data_Reporting_Provider_Sample_Plugin {
      * @access public
      */
     public function __call( $method = '', $args = array() ) {
-        _doing_it_wrong( "dt_data_reporting_provider_sample_plugin::" . esc_html( $method ), 'Method does not exist.', '0.1' );
+        _doing_it_wrong( 'dt_data_reporting_provider_sample_plugin::' . esc_html( $method ), 'Method does not exist.', '0.1' );
         unset( $method, $args );
         return null;
     }
@@ -330,7 +329,7 @@ function dt_data_reporting_provider_sample_plugin_hook_admin_notice() {
     $wp_theme = wp_get_theme();
     $current_version = $wp_theme->version;
     $message = __( "'Disciple.Tools - Data Reporting Provider Sample' plugin requires 'Disciple.Tools' theme to work. Please activate 'Disciple.Tools' theme or make sure it is latest version.", 'disciple-tools-data-reporting-provider-sample' );
-    if ( $wp_theme->get_template() === "disciple-tools-theme" ){
+    if ( $wp_theme->get_template() === 'disciple-tools-theme' ){
         $message .= sprintf( esc_html__( 'Current Disciple.Tools version: %1$s, required version: %2$s', 'disciple-tools-data-reporting-provider-sample' ), esc_html( $current_version ), esc_html( $dt_data_reporting_provider_sample_required_dt_theme_version ) );
     }
     // Check if it's been dismissed...
@@ -359,11 +358,11 @@ function dt_data_reporting_provider_sample_plugin_hook_admin_notice() {
 /**
  * AJAX handler to store the state of dismissible notices.
  */
-if ( !function_exists( "dt_hook_ajax_notice_handler" )){
+if ( !function_exists( 'dt_hook_ajax_notice_handler' ) ){
     function dt_hook_ajax_notice_handler(){
         check_ajax_referer( 'wp_rest_dismiss', 'security' );
-        if ( isset( $_POST["type"] ) ){
-            $type = sanitize_text_field( wp_unslash( $_POST["type"] ) );
+        if ( isset( $_POST['type'] ) ){
+            $type = sanitize_text_field( wp_unslash( $_POST['type'] ) );
             update_option( 'dismissed-' . $type, true );
         }
     }
