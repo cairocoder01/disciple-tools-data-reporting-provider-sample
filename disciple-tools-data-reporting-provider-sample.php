@@ -42,7 +42,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
     exit; // Exit if accessed directly
 }
-$dt_data_reporting_provider_sample_required_dt_theme_version = '0.28.0';
+$dt_data_reporting_provider_sample_required_dt_theme_version = '1.19';
 
 /**
  * Gets the instance of the `DT_Data_Reporting_Provider_Sample_Plugin` class.
@@ -59,8 +59,8 @@ function dt_data_reporting_provider_sample_plugin() {
     /*
      * Check if the Disciple.Tools theme is loaded and is the latest required version
      */
-    $is_theme_dt = strpos( $wp_theme->get_template(), "disciple-tools-theme" ) !== false || $wp_theme->name === "Disciple Tools";
-    if ( $is_theme_dt && version_compare( $version, $dt_data_reporting_provider_sample_required_dt_theme_version, "<" ) ) {
+    $is_theme_dt = class_exists( 'Disciple_Tools' );
+    if ( $is_theme_dt && version_compare( $version, $dt_data_reporting_provider_sample_required_dt_theme_version, '<' ) ) {
         add_action( 'admin_notices', 'dt_data_reporting_provider_sample_plugin_hook_admin_notice' );
         add_action( 'wp_ajax_dismissed_notice_handler', 'dt_hook_ajax_notice_handler' );
         return false;
@@ -74,15 +74,10 @@ function dt_data_reporting_provider_sample_plugin() {
     if ( !defined( 'DT_FUNCTIONS_READY' ) ){
         require_once get_template_directory() . '/dt-core/global-functions.php';
     }
-    /*
-     * Don't load the plugin on every rest request. Only those with the 'sample' namespace
-     */
-    $is_rest = dt_is_rest();
-    if ( ! $is_rest ){
-        return DT_Data_Reporting_Provider_Sample_Plugin::get_instance();
-    }
+
+    return DT_Data_Reporting_Provider_Sample_Plugin::instance();
 }
-add_action( 'after_setup_theme', 'dt_data_reporting_provider_sample_plugin' );
+add_action( 'after_setup_theme', 'dt_data_reporting_provider_sample_plugin', 20 );
 
 //register the D.T Plugin
 add_filter( 'dt_plugins', function ( $plugins ){
@@ -103,84 +98,29 @@ add_filter( 'dt_plugins', function ( $plugins ){
  */
 class DT_Data_Reporting_Provider_Sample_Plugin {
 
-    /**
-     * Declares public variables
-     *
-     * @since  0.1
-     * @access public
-     * @return object
-     */
-    public $token;
-    public $version;
+    public $token = 'dt_data_reporting_provider_sample_plugin';
+    public $version = '0.1';
     public $dir_path = '';
     public $dir_uri = '';
     public $img_uri = '';
     public $includes_path;
 
-    /**
-     * Returns the instance.
-     *
-     * @since  0.1
-     * @access public
-     * @return object
-     */
-    public static function get_instance() {
-
-        static $instance = null;
-
-        if ( is_null( $instance ) ) {
-            $instance = new dt_data_reporting_provider_sample_plugin();
-            $instance->setup();
-            $instance->includes();
-            $instance->setup_actions();
+    private static $_instance = null;
+    public static function instance() {
+        if ( is_null( self::$_instance ) ) {
+            self::$_instance = new self();
         }
-        return $instance;
+        return self::$_instance;
     }
 
-    /**
-     * Constructor method.
-     *
-     * @since  0.1
-     * @access private
-     * @return void
-     */
     private function __construct() {
-    }
-
-    /**
-     * Loads files needed by the plugin.
-     *
-     * @since  0.1
-     * @access public
-     * @return void
-     */
-    private function includes() {
-
-    }
-
-    /**
-     * Sets up globals.
-     *
-     * @since  0.1
-     * @access public
-     * @return void
-     */
-    private function setup() {
-
         // Main plugin directory path and URI.
-        $this->dir_path     = trailingslashit( plugin_dir_path( __FILE__ ) );
-        $this->dir_uri      = trailingslashit( plugin_dir_url( __FILE__ ) );
+        $this->dir_path      = trailingslashit( plugin_dir_path( __FILE__ ) );
+        $this->dir_uri       = trailingslashit( plugin_dir_url( __FILE__ ) );
+        $this->includes_path = trailingslashit( $this->dir_path . 'includes' );
+        $this->img_uri       = trailingslashit( $this->dir_uri . 'img' );
 
-        // Plugin directory paths.
-        $this->includes_path      = trailingslashit( $this->dir_path . 'includes' );
-
-        // Plugin directory URIs.
-        $this->img_uri      = trailingslashit( $this->dir_uri . 'img' );
-
-        // Admin and settings variables
-        $this->token             = 'dt_data_reporting_provider_sample_plugin';
-        $this->version             = '0.1';
-
+        $this->setup_actions();
     }
 
     /**
@@ -191,35 +131,6 @@ class DT_Data_Reporting_Provider_Sample_Plugin {
      * @return void
      */
     private function setup_actions() {
-
-        if ( is_admin() ){
-            // Check for plugin updates
-            if ( ! class_exists( 'Puc_v4_Factory' ) ) {
-                require( get_template_directory() . '/dt-core/libraries/plugin-update-checker/plugin-update-checker.php' );
-            }
-            /**
-             * Below is the publicly hosted .json file that carries the version information. This file can be hosted
-             * anywhere as long as it is publicly accessible. You can download the version file listed below and use it as
-             * a template.
-             * Also, see the instructions for version updating to understand the steps involved.
-             * @see https://github.com/DiscipleTools/disciple-tools-version-control/wiki/How-to-Update-the-Starter-Plugin
-             * @todo enable this section with your own hosted file
-             * @todo An example of this file can be found in /includes/admin/disciple-tools-data-reporting-provider-sample-version-control.json
-             * @todo It is recommended to host this version control file outside the project itself. Github is a good option for delivering static json.
-             */
-
-            /***** @todo remove from here
-
-            $hosted_json = "https://raw.githubusercontent.com/DiscipleTools/disciple-tools-version-control/master/disciple-tools-data-reporting-provider-sample-version-control.json"; // @todo change this url
-            Puc_v4_Factory::buildUpdateChecker(
-                $hosted_json,
-                __FILE__,
-                'disciple-tools-data-reporting-provider-sample'
-            );
-
-            ********* @todo to here */
-
-        }
 
         // Internationalize the text strings used.
         add_action( 'init', array( $this, 'i18n' ), 2 );
